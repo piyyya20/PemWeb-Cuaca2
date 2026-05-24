@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Info Cuaca</title>
+
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(to bottom, #69aee6, #8bc6f2);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background-color: #0f455c;
+        width: 100%;
+        max-width: 430px;
+        padding: 35px 25px;
+        border-radius: 30px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+
+      h1 {
+        color: #6198c6;
+        font-size: 18px;
+        margin-bottom: 10px;
+        font-weight: 400;
+      }
+
+      h2 {
+        color: #6198c6;
+        font-size: 34px;
+        margin-bottom: 28px;
+        font-weight: 600;
+      }
+
+      .search-box {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      input {
+        flex: 1;
+        padding: 14px 18px;
+        border-radius: 30px;
+        border: none;
+        outline: none;
+        font-size: 15px;
+        font-family: "Poppins", sans-serif;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      button {
+        padding: 14px 24px;
+        border: none;
+        border-radius: 30px;
+        background-color: #4b87b9;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 650;
+        font-family: "Poppins", sans-serif;
+        transition: 0.2s;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .error {
+        color: #f6e2e2;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+
+      button:hover {
+        background-color: #3b73a1;
+      }
+
+      #hasil {
+        margin-top: 25px;
+      }
+
+      /*hasil akhir kartu*/
+      .weather-card {
+        background-color: #eef7ff;
+        border-radius: 22px;
+        padding: 22px;
+        text-align: left;
+        animation: fade 0.4s ease;
+      }
+
+      .big-temp {
+        font-size: 48px;
+        font-weight: 700;
+        color: #0f455c;
+        text-align: center;
+      }
+
+      .desc {
+        text-align: center;
+        color: #4b87b9;
+        font-size: 18px;
+        margin-bottom: 18px;
+        text-transform: capitalize;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 10px 0;
+        font-size: 14px;
+        color: #333;
+        border-bottom: 1px solid #d8e8f5;
+      }
+
+      th {
+        text-align: left;
+        font-weight: 600;
+      }
+
+      td {
+        text-align: right;
+      }
+
+      .back-btn {
+        width: 100%;
+        margin-top: 20px;
+        padding: 14px;
+        border: none;
+        border-radius: 30px;
+        background-color: #4b87b9;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .back-btn:hover {
+        background-color: #3b73a1;
+      }
+
+      .error {
+        margin-top: 18px;
+        color: #ffd7d7;
+
+        font-size: 14px;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* handphone/mobile */
+      @media (max-width: 480px) {
+        body {
+          padding: 15px;
+        }
+
+        .container {
+          max-width: 320px;
+
+          padding: 25px 18px;
+        }
+
+        h2 {
+          font-size: 24px;
+        }
+
+        .search-box {
+          flex-direction: column;
+        }
+
+        input,
+        button {
+          width: 100%;
+        }
+
+        .big-temp {
+          font-size: 40px;
+        }
+
+        th,
+        td {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>TUGAS PRAKTIKUM 1</h1>
+
+      <h2>Informasi Cuaca</h2>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="kota"
+          placeholder="Mau tau cuaca di kota mana nih?"
+        />
+
+        <button onclick="ambilCuaca()">Cari</button>
+      </div>
+
+      <div id="hasil"></div>
+
+      <p class="error" id="error"></p>
+    </div>
+
+    <script>
+      const apiKey = "b7cfbf7672ca3dc124a4f950ceb813a4";
+
+      function ambilCuaca() {
+        const namaKota = document.getElementById("kota").value;
+
+        if (namaKota === "") {
+          document.getElementById("error").innerText =
+            "Belum diisi tuh nama kotanya.";
+
+          return;
+        }
+
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${namaKota}&units=metric&appid=${apiKey}&lang=id`;
+
+        fetch(url)
+          .then((response) => {
+            if (!response.ok) throw new Error("Kota tidak ditemukan 😥");
+
+            return response.json();
+          })
+
+          .then((data) => {
+            const suhu = data.main.temp;
+            const suhuMin = data.main.temp_min;
+            const suhuMax = data.main.temp_max;
+            const cuaca = data.weather[0].description;
+            const kelembaban = data.main.humidity;
+            const tekanan = data.main.pressure;
+            const angin = data.wind.speed;
+            const arahAngin = data.wind.deg;
+            const awan = data.clouds.all;
+            const visibility = data.visibility / 1000;
+            const nama = data.name;
+
+            document.getElementById("error").innerText = "";
+            document.getElementById("hasil").innerHTML = `
+            <div class="weather-card">
+              <div class="big-temp">
+                ${Math.round(suhu)}°C
+              </div>
+              <div class="desc">
+                ${cuaca}
+              </div>
+              <table>
+                <tr>
+                  <th>Kota</th>
+                  <td>${nama}</td>
+                </tr>
+                <tr>
+                  <th>Suhu Min - Max</th>
+                  <td>
+                    ${suhuMin}°C - ${suhuMax}°C
+                  </td>
+                </tr>
+
+                <tr>
+                  <th>Kelembaban</th>
+                  <td>${kelembaban}%</td>
+                </tr>
+
+                <tr>
+                  <th>Tekanan</th>
+                  <td>${tekanan} mb</td>
+                </tr>
+
+                <tr>
+                  <th>Kecepatan Angin</th>
+                  <td>${angin} m/s</td>
+                </tr>
+
+                <tr>
+                  <th>Arah Angin</th>
+                  <td>${arahAngin}°</td>
+                </tr>
+
+                <tr>
+                  <th>Tutupan Awan</th>
+                  <td>${awan}%</td>
+                </tr>
+
+                <tr>
+                  <th>Jarak Pandang</th>
+                  <td>${visibility} km</td>
+                </tr>
+              </table>
+
+              <button
+                class="back-btn"
+                onclick="kembali()"
+              >
+                Kembali
+              </button>
+
+            </div>
+          `;
+          })
+
+          .catch((error) => {
+            document.getElementById("hasil").innerHTML = "";
+
+            document.getElementById("error").innerText = error.message;
+          });
+      }
+
+      function kembali() {
+        document.getElementById("hasil").innerHTML = "";
+
+        document.getElementById("kota").value = "";
+
+        document.getElementById("error").innerText = "";
+      }
+    </script>
+  </body>
+</html>
